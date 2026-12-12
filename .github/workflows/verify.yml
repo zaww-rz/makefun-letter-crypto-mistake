@@ -1,0 +1,29 @@
+name: Verify letter
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run program
+        run: |
+          sudo mkdir -p /output
+          sudo chmod 777 /output
+          python3 main.py
+      - name: Check entry file
+        run: |
+          python3 -c "
+          data = open('/output/entry.txt').read()
+          assert data.endswith('\n'), 'entry must end with newline'
+          assert 1 <= len(data) <= 700, f'length {len(data)} out of range'
+          assert data.strip(), 'entry must not be only whitespace'
+          print(f'length: {len(data)}')
+          print(data)
+          "
